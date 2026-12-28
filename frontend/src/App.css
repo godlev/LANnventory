@@ -7083,6 +7083,28 @@ html[data-bs-theme] .history-table > tbody > tr:hover > td {
     color: var(--wyl-muted);
     font-size: 0.75rem;
 }
+.host-relationship-note-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.1rem 0.38rem;
+    line-height: 1.25;
+}
+.host-relationship-note-content {
+    flex: 1 0 100%;
+    min-width: 0;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--wyl-panel-border);
+    border-radius: 6px;
+}
+.host-relationship-note-content[hidden] {
+    display: none;
+}
+.host-relationship-note-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-size: 0.85rem;
+}
 .host-relationship-actions {
     display: flex;
     flex-wrap: wrap;

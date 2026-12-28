@@ -38,3 +38,27 @@ func TestPhase38AUAT3ReleaseSelection(t *testing.T) {
 		}
 	}
 }
+
+func TestPhase38AUAT4ReleaseSelection(t *testing.T) {
+	releases := []release{
+		{TagName: "v0.1.0-beta.13.uat.4", Prerelease: true},
+		{TagName: "v0.1.0-beta.13.uat.3", Prerelease: true},
+	}
+	status, selected, ok := buildStatus("0.1.0-beta.13.uat.3", BetaChannel, releases, time.Time{}, false)
+	if !ok || !status.Available || selected.TagName != "v0.1.0-beta.13.uat.4" {
+		t.Fatalf("UAT3 must discover UAT4: status=%+v selected=%+v", status, selected)
+	}
+	status, _, _ = buildStatus("0.1.0-beta.13.uat.4", BetaChannel, releases, time.Time{}, false)
+	if status.Available {
+		t.Fatalf("UAT4 must not offer itself again: %+v", status)
+	}
+	status, _, ok = buildStatus("0.1.0-beta.13.uat.3", StableChannel, releases, time.Time{}, false)
+	if ok || status.Available {
+		t.Fatalf("Stable must exclude UAT4: %+v", status)
+	}
+	releases = append(releases, release{TagName: "v0.1.0-beta.14", Prerelease: true})
+	status, selected, ok = buildStatus("0.1.0-beta.13.uat.4", BetaChannel, releases, time.Time{}, false)
+	if !ok || !status.Available || selected.TagName != "v0.1.0-beta.14" {
+		t.Fatalf("beta.14 must supersede UAT4: status=%+v selected=%+v", status, selected)
+	}
+}

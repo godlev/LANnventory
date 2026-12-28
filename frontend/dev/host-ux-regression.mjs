@@ -117,6 +117,13 @@ requireText(relationshipsCard, "reverse()", "Create must support an explicit dir
 requireText(relationshipsCard, "graph()?.truncated", "Partial relationship graphs must be disclosed.");
 requireText(relationshipsCard, 'class="card wyl-panel host-panel host-relationships-panel"', "Relationships must reuse the current Host card structure.");
 requireText(appStyles, ".host-relationships-list", "Relationships must have compact, responsive styling.");
+requireText(relationshipsCard, 'aria-expanded={expandedNoteID() === edge.id}', "Relationship notes must expose an accessible disclosure button.");
+requireText(relationshipsCard, 'hidden={expandedNoteID() !== edge.id}', "Relationship notes must stay collapsed until requested.");
+requireText(relationshipsCard, 'previous === edge.id ? "" : edge.id', "Clicking the note icon must toggle the selected note.");
+requireText(relationshipsCard, 'setExpandedNoteID("");', "Expanded notes must reset when the Host context changes.");
+forbidText(relationshipsCard, '<span title={edge.note} class="text-break">', "Notes must not occupy the inline relationship metadata.");
+requireText(appStyles, ".host-relationship-note-content[hidden]", "Collapsed note content must not consume row space.");
+requireText(appStyles, ".host-relationship-note-text", "Expanded note text must wrap within its own area.");
 forbidText(relationshipsCard, "window.location.reload()", "Relationship failures must not force whole-page refresh.");
 
 requireText(hostPage, 'class="host-section-nav"', "Host must expose visible local navigation instead of one long stack.");

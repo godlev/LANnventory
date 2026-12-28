@@ -1,0 +1,43 @@
+name: Phase 38A UAT4 Generate Embedded Assets
+on:
+  push:
+    branches:
+      - phase38a-uat4-note-disclosure
+permissions:
+  contents: write
+jobs:
+  generate:
+    if: github.ref == 'refs/heads/phase38a-uat4-note-disclosure'
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Validate frontend and generate embedded assets
+        working-directory: frontend
+        run: |
+          npm ci
+          npm audit
+          npm audit --omit=dev
+          npm run test:host-ux
+          npm run test:settings-ux
+          npm run test:update-flow
+          make all
+      - name: Commit only generated frontend assets to isolated working branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git add -A -- backend/internal/web/public
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "Embedded assets already current"
+          else
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'build(38A): regenerate embedded frontend for UAT4'
+            git push origin HEAD:refs/heads/phase38a-uat4-note-disclosure
+          fi
+          git diff --exit-code
+          git rev-parse HEAD
