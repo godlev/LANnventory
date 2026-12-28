@@ -1,0 +1,42 @@
+name: Phase 38A.8 Security Baseline
+on:
+  push:
+    branches:
+      - phase38a8-dependency-security-remediation
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  baseline:
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install reproducibly
+        run: |
+          node --version
+          npm --version
+          npm ci
+      - name: Audit and inspect dependency tree
+        shell: bash
+        run: |
+          set +e
+          npm audit
+          full=$?
+          npm audit --omit=dev
+          prod=$?
+          npm audit --json | tee /tmp/phase38a8-audit.json
+          json_status=${PIPESTATUS[0]}
+          npm ls vite vite-plugin-solid solid-js launch-editor parse5 semver seroval --all
+          for package in vite@6.4.6 semver@6.3.2 parse5@8.1.1 babel-plugin-jsx-dom-expressions@latest babel-preset-solid@latest vite-plugin-solid@2.11.14; do
+            npm view "$package" version engines dependencies peerDependencies --json
+          done
+          printf 'audit=%s production=%s json=%s\n' "$full" "$prod" "$json_status"
+          if [ "$full" -ne 0 ] || [ "$prod" -ne 0 ] || [ "$json_status" -ne 0 ]; then exit 1; fi
