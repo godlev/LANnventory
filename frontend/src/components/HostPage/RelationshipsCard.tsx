@@ -37,6 +37,7 @@ function RelationshipsCard(props: Props) {
   const [targetError, setTargetError] = createSignal("");
   const [hasSearched, setHasSearched] = createSignal(false);
   const [newNote, setNewNote] = createSignal("");
+  const [expandedNoteID, setExpandedNoteID] = createSignal("");
   const [editingID, setEditingID] = createSignal("");
   const [editingNote, setEditingNote] = createSignal("");
   const [saving, setSaving] = createSignal(false);
@@ -127,6 +128,7 @@ function RelationshipsCard(props: Props) {
     setActionStatus("");
     setRegistryError("");
     setDefinitions([]);
+    setExpandedNoteID("");
     resetDraft();
     if (!active || hostID < 1) return;
     const registryController = new AbortController();
@@ -244,6 +246,7 @@ function RelationshipsCard(props: Props) {
       await apiPatchManualRelationshipNote(id, editingNote());
       if (version !== contextVersion) return;
       setEditingID("");
+      if (!editingNote().trim() && expandedNoteID() === edge.id) setExpandedNoteID("");
       setActionStatus("Relationship note updated.");
       refresh();
     } catch (error) {
@@ -266,6 +269,7 @@ function RelationshipsCard(props: Props) {
       await apiDeleteManualRelationship(id);
       if (version !== contextVersion) return;
       setEditingID("");
+      if (expandedNoteID() === edge.id) setExpandedNoteID("");
       setActionStatus("Manual relationship removed.");
       refresh();
     } catch (error) {
@@ -430,7 +434,17 @@ function RelationshipsCard(props: Props) {
                     </span>
                     <span>{sourceDescription(edge)}</span>
                     <Show when={edge.retiredAt}><span class="badge text-bg-secondary">Retired</span></Show>
-                    <Show when={edge.note}><span title={edge.note} class="text-break">{edge.note}</span></Show>
+                    <Show when={edge.note}>
+                      <button
+                        type="button"
+                        class="btn btn-sm btn-outline-secondary host-relationship-note-toggle"
+                        aria-label={expandedNoteID() === edge.id ? "Hide relationship note" : "Show relationship note"}
+                        title={expandedNoteID() === edge.id ? "Hide relationship note" : "Show relationship note"}
+                        aria-expanded={expandedNoteID() === edge.id}
+                        aria-controls={"host-relationship-note-" + edge.id}
+                        onClick={() => setExpandedNoteID((previous) => previous === edge.id ? "" : edge.id)}
+                      ><i class="bi bi-sticky" aria-hidden="true"></i></button>
+                    </Show>
                   </div>
                 </div>
                 <Show when={canManage(edge)}>
@@ -442,6 +456,16 @@ function RelationshipsCard(props: Props) {
                       setEditingNote(edge.note || "");
                     }}>Edit note</button>
                     <button type="button" class="btn btn-sm btn-outline-danger" disabled={saving()} aria-label={"Delete " + edge.type + " relationship"} onClick={() => void deleteRelationship(edge)}>Delete</button>
+                  </div>
+                </Show>
+                <Show when={edge.note}>
+                  <div
+                    id={"host-relationship-note-" + edge.id}
+                    class="host-relationship-note-content"
+                    hidden={expandedNoteID() !== edge.id}
+                  >
+                    <div class="small fw-semibold device-cell-muted mb-1">Relationship note</div>
+                    <div class="host-relationship-note-text">{edge.note}</div>
                   </div>
                 </Show>
                 <Show when={editingID() === edge.id && canManage(edge)}>
