@@ -12,7 +12,7 @@ LANnventory is an independent project originally based on [WatchYourLAN by acebe
 
 Current repository: [godlev/LANnventory](https://github.com/godlev/LANnventory)
 
-Current finalized beta: [v0.1.0-beta.12](https://github.com/godlev/LANnventory/releases/tag/v0.1.0-beta.12). See [Releases](https://github.com/godlev/LANnventory/releases) for experimental UAT builds; these are not finalized beta releases. The features below describe the finalized beta, not unreleased roadmap work.
+Release documented here: [v0.1.0-beta.14](https://github.com/godlev/LANnventory/releases/tag/v0.1.0-beta.14), the approved Phase 38A final beta. See [Releases](https://github.com/godlev/LANnventory/releases) for publication status and experimental UAT builds.
 
 The original WatchYourLAN scanning/backend foundation is preserved and credited. LANnventory adds a substantially expanded interface, persistent event model, device classification, configurable retention, migration hardening, safer configuration handling and other reliability improvements.
 
@@ -85,6 +85,14 @@ LANnventory keeps managed inventory separate from discovered network identity ev
 - Manual synchronization with Preview/Diff and explicit Apply; optional per-host automatic synchronization is disabled by default (15 minutes to 24 hours).
 - Automatic apply is limited to complete, valid, conflict-free snapshots; unsafe results require review and failures preserve the last good inventory.
 - Write-only API token secret and TLS verification by default. No Proxmox guest control operations and no fabricated LAN Hosts for imported workloads.
+
+### Relationship Foundation
+
+- Host Inventory includes manual directed Host-to-Host relationships: connected to, manages and depends on, with inverse labels.
+- Bounded current-Host search, duplicate prevention, editable notes with compact click-to-expand display, and explicit deletion.
+- Existing Proxmox ownership and workload matches appear as read-only source-owned relationships; manual relationships do not overwrite them.
+- No inferred physical topology, automatic relationship discovery or graph visualization.
+- Relationship assertions are included in logical export v6; logical export is not a full restore importer.
 
 ### Scanner health and settings
 
