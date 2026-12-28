@@ -3,14 +3,16 @@
   LANnventory
 </h1>
 
-LANnventory is an independent project originally based on [WatchYourLAN by aceberg](https://github.com/aceberg/WatchYourLAN), focused on modern LAN inventory, device presence history, event tracking, classification and a self-contained web interface.
+LANnventory is a local-first, self-hosted network and infrastructure inventory application for home labs and trusted LANs. It discovers devices, tracks their presence and identity over time, inventories TCP services, helps identify unknown devices, and integrates read-only Proxmox VE VM/LXC inventory with optional scheduled synchronization. Its web interface is self-contained and does not require cloud services to render.
+
+LANnventory is an independent project originally based on [WatchYourLAN by aceberg](https://github.com/aceberg/WatchYourLAN).
 
 > [!IMPORTANT]
 > LANnventory is still under active development. Features, configuration, packaging and upgrade instructions may continue to change during the beta period.
 
 Current repository: [godlev/LANnventory](https://github.com/godlev/LANnventory)
 
-Current beta release: `0.1.0-beta.12`
+Current finalized beta: [v0.1.0-beta.12](https://github.com/godlev/LANnventory/releases/tag/v0.1.0-beta.12). See [Releases](https://github.com/godlev/LANnventory/releases) for experimental UAT builds; these are not finalized beta releases. The features below describe the finalized beta, not unreleased roadmap work.
 
 The original WatchYourLAN scanning/backend foundation is preserved and credited. LANnventory adds a substantially expanded interface, persistent event model, device classification, configurable retention, migration hardening, safer configuration handling and other reliability improvements.
 
@@ -40,7 +42,8 @@ Source icon and screenshot assets live in `assets/`. Runtime UI icons are served
 - Shared filtering by interface, device type, recognition state, online state and search.
 - Search across device information such as name and IP.
 - Device Type filtering integrated with dashboard counts and recent event panels.
-- Compact device table with sticky column headings.
+- Comfortable and Compact device-table views with sticky column headings; Compact keeps desktop device rows on one line.
+- Linked Proxmox VM/LXC markers and active workload totals for hypervisors.
 - Device names link to read-only Host details.
 - Direct edit shortcut from the device table.
 
@@ -50,6 +53,8 @@ Source icon and screenshot assets live in `assets/`. Runtime UI icons are served
 - Persistent manual Device Type classification.
 - Device Type icon picker.
 - Current supported types include router, switch, access point, firewall, server, NAS, desktop, laptop, phone, tablet, TV, printer, camera, IoT, virtual machine, container, game console and other.
+- Generic, network, system and hypervisor device profiles; managed inventory remains separate from discovered data.
+- Host workspace with Inventory, Network and Activity navigation and progressive disclosure.
 - Host page defaults to read mode.
 - Explicit Host edit mode for editable properties.
 - Wake-on-LAN and port-scan actions remain available where supported.
@@ -64,6 +69,27 @@ LANnventory keeps managed inventory separate from discovered network identity ev
 - IP reuse is visible by showing other MAC identities historically observed on the same address.
 - Explicit user-confirmed/rejected identity-correlation decisions do not destructively merge Host history.
 - Locally administered MAC assessment helps distinguish randomized, virtual or manually assigned addresses from globally administered hardware addresses.
+
+### Unknown device identification
+
+- Guided **Help identify** workflow combines retained identity, service, address and Proxmox evidence.
+- Explicit, cancellable Host-scoped checks refresh local names and probe a fixed set of common TCP services; opening the helper does not initiate probes.
+- Explainable name/type suggestions with confidence and conflict handling; inconclusive evidence does not force a classification.
+- No automatic changes to managed device name, type or Known state; users explicitly save and mark devices Known.
+
+### Proxmox VE infrastructure inventory
+
+- Read-only VM/LXC inventory via validated script snapshots or optional HTTPS Proxmox API integration.
+- Workload interfaces, lifecycle, node provenance, hypervisor ancestry and workload-to-Host links.
+- Exact, unambiguous MAC matching; weaker or conflicting evidence requires review, and manual links are preserved.
+- Manual synchronization with Preview/Diff and explicit Apply; optional per-host automatic synchronization is disabled by default (15 minutes to 24 hours).
+- Automatic apply is limited to complete, valid, conflict-free snapshots; unsafe results require review and failures preserve the last good inventory.
+- Write-only API token secret and TLS verification by default. No Proxmox guest control operations and no fabricated LAN Hosts for imported workloads.
+
+### Scanner health and settings
+
+- Scanner health and diagnostics help distinguish scan failures from actual device state changes.
+- Dedicated Settings sections for General, Network discovery, Diagnostics, Data & retention, Updates, Integrations and About.
 
 ### Services inventory
 
@@ -104,6 +130,8 @@ Current event types:
 - `notes-changed`
 - `tags-changed`
 - `pinned-changed`
+- `service-opened`
+- `service-closed`
 
 Events features include:
 
@@ -304,6 +332,8 @@ The updater:
 - stops LANnventory before copying `/etc/watchyourlan` so SQLite/config data is backed up consistently
 - installs through the Debian package manager
 - restarts LANnventory and checks `/api/health` using the configured bind host and port
+- persists actual update stages and recovery information across browser refreshes and the expected service restart
+- verifies completion against the installed backend version
 - preserves the recovery backup path if the update does not complete cleanly
 - loads the curated summary from the selected release's versioned `docs/releases/<tag>.md` file and displays it inside LANnventory before offering a separate **View full release on GitHub** link
 
