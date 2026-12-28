@@ -4952,6 +4952,9 @@ const docTemplate = `{
         "api.updateApplyResponse": {
             "type": "object",
             "properties": {
+                "attemptId": {
+                    "type": "string"
+                },
                 "backupPath": {
                     "type": "string"
                 },
@@ -5576,7 +5579,7 @@ const docTemplate = `{
 
 // SwaggerInfo holds exported Swagger Info so clients can modify it
 var SwaggerInfo = &swag.Spec{
-	Version:          "0.1.0-beta.12",
+	Version:          "0.1.0-beta.14",
 	Host:             "",
 	BasePath:         "/api/",
 	Schemes:          []string{},

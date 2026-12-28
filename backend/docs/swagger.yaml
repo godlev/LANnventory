@@ -865,6 +865,8 @@ definitions:
     type: object
   api.updateApplyResponse:
     properties:
+      attemptId:
+        type: string
       backupPath:
         type: string
       message:
@@ -1283,7 +1285,7 @@ info:
     name: MIT
     url: https://opensource.org/licenses/MIT
   title: LANnventory API
-  version: 0.1.0-beta.12
+  version: 0.1.0-beta.14
 paths:
   /activity:
     get:

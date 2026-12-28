@@ -10,7 +10,7 @@
             "name": "MIT",
             "url": "https://opensource.org/licenses/MIT"
         },
-        "version": "0.1.0-beta.12"
+        "version": "0.1.0-beta.14"
     },
     "basePath": "/api/",
     "paths": {
@@ -4945,6 +4945,9 @@
         "api.updateApplyResponse": {
             "type": "object",
             "properties": {
+                "attemptId": {
+                    "type": "string"
+                },
                 "backupPath": {
                     "type": "string"
                 },
